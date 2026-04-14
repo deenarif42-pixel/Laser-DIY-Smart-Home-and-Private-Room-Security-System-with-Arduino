@@ -1,3 +1,3 @@
 Admin Login
-Username : Admin
-Password Admin123
+Username : admin
+Password admin123
