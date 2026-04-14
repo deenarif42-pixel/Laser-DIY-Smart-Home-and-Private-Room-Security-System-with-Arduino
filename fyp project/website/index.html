@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Laser Security Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+box-sizing: border-box;
+}
+
+body{
+font-family:Arial;
+background:#0f172a;
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+/* LOGIN CARD */
+.login-box{
+background:#1e293b;
+width:90%;
+max-width:380px;
+padding:40px;
+border-radius:15px;
+text-align:center;
+box-shadow:0 4px 15px rgba(0,0,0,0.4);
+}
+
+/* 🔥 LOGO */
+.logo{
+display:flex;
+flex-direction:column;
+align-items:center;
+margin-bottom:20px;
+}
+
+.logo-icon{
+width:50px;
+height:50px;
+border-radius:50%;
+background:#ef4444;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+font-size:18px;
+margin-bottom:10px;
+}
+
+/* TITLE */
+h2{
+margin-bottom:20px;
+}
+
+/* INPUT */
+input{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:none;
+border-radius:8px;
+outline:none;
+display:block;   /* 🔥 ADD THIS */
+}
+
+/* BUTTON */
+button{
+display:block;
+width:100%;
+padding:12px;
+margin:15px auto 0 auto;  /* 🔥 center fix */
+border:none;
+border-radius:8px;
+background:#3b82f6;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#2563eb;
+}
+
+/* MOBILE */
+@media (max-width:600px){
+.login-box{
+padding:30px;
+}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="login-box">
+
+<!-- 🔥 LOGO -->
+<div class="logo">
+  <div class="logo-icon">AD</div>
+  <div>Laser Security System</div>
+</div>
+
+<h2>Admin Login</h2>
+
+<input type="text" id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+</div>
+
+<script>
+
+function login(){
+
+var user = document.getElementById("username").value;
+var pass = document.getElementById("password").value;
+
+if(user=="admin" && pass=="admin123"){
+window.location.href="dashboard.html";
+}
+else{
+alert("Wrong username or password");
+}
+
+}
+
+</script>
+
+</body>
+</html>

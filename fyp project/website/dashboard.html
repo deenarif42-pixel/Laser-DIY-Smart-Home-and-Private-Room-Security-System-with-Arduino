@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Laser Security Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+body{
+font-family: Arial;
+background:#0f172a;
+color:white;
+margin:0;
+}
+
+/* HEADER */
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 20px;
+background:#020617;
+}
+
+.logo{
+display:flex;
+align-items:center;
+gap:10px;
+font-weight:bold;
+}
+
+/* 🔥 CUSTOM LOGO */
+.logo-icon{
+width:32px;
+height:32px;
+border-radius:50%;
+background:#ef4444;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:14px;
+font-weight:bold;
+color:white;
+}
+
+.logout-btn{
+background:#334155;
+color:white;
+border:none;
+padding:8px 14px;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* CONTAINER */
+.container{
+max-width:800px;
+margin:auto;
+padding:20px;
+}
+
+/* CARD */
+.card{
+background:#1e293b;
+padding:20px;
+border-radius:15px;
+margin-bottom:20px;
+}
+
+/* STATUS */
+#statusBox{
+padding:15px;
+border-radius:10px;
+font-weight:bold;
+margin-bottom:10px;
+text-align:center;
+}
+
+/* BUTTON */
+button{
+padding:10px 14px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+margin-top:8px;
+}
+
+.reset{background:#f59e0b;color:white;}
+.delete{background:#ef4444;color:white;}
+.generate{background:#22c55e;color:white;}
+
+.reset:hover{background:#d97706;}
+.delete:hover{background:#dc2626;}
+.generate:hover{background:#16a34a;}
+
+/* LOG HEADER (RIGHT BUTTONS) */
+.log-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:10px;
+}
+
+.log-buttons{
+display:flex;
+gap:10px;
+}
+
+/* TABLE */
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:10px;
+border:1px solid #334155;
+text-align:center;
+}
+
+th{
+background:#020617;
+}
+
+/* MOBILE */
+@media (max-width:600px){
+
+.log-header{
+flex-direction:column;
+gap:10px;
+}
+
+.log-buttons{
+flex-direction:column;
+width:100%;
+}
+
+button{
+width:100%;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+
+<div class="logo">
+  <div class="logo-icon">AD</div>
+  Laser Security Monitoring
+</div>
+
+<button class="logout-btn" onclick="logout()">Logout</button>
+
+</div>
+
+<div class="container">
+
+<!-- STATUS CARD -->
+<div class="card">
+
+<h3>System Status</h3>
+
+<div id="statusBox">ARMED</div>
+
+<p>Total Intrusions: <span id="counter">0</span></p>
+
+<!-- 🔥 RESET INSIDE -->
+<button class="reset" onclick="resetSystem()">Reset System</button>
+
+</div>
+
+<!-- LOG CARD -->
+<div class="card">
+
+<div class="log-header">
+  <h3>Intrusion Event Log</h3>
+
+  <!-- 🔥 RIGHT CORNER BUTTONS -->
+  <div class="log-buttons">
+    <button class="delete" onclick="deleteLogs()">Delete</button>
+    <button class="generate" onclick="generatePDF()">Report</button>
+  </div>
+</div>
+
+<table>
+<tr><th>Time</th></tr>
+<tbody id="logTable"></tbody>
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+const firebaseConfig = {
+apiKey:"",
+databaseURL:""
+};
+
+firebase.initializeApp(firebaseConfig);
+
+var database = firebase.database();
+var counter = 0;
+
+// LOAD LOGS
+database.ref("/intrusions").on("value", function(snapshot){
+
+  var table = document.getElementById("logTable");
+  table.innerHTML = "";
+
+  counter = 0;
+
+  if(snapshot.exists()){
+
+    snapshot.forEach(function(child){
+
+      var data = child.val();
+
+      var row = document.createElement("tr");
+      var cell = document.createElement("td");
+
+      cell.innerText = data.time;
+
+      row.appendChild(cell);
+      table.appendChild(row);
+
+      counter++;
+    });
+  }
+
+  document.getElementById("counter").innerText = counter;
+
+});
+
+// STATUS
+database.ref("system/status").on("value", function(snapshot){
+
+var status = snapshot.val();
+var box = document.getElementById("statusBox");
+
+if(status=="armed"){
+  box.innerHTML="🟢 SYSTEM ARMED";
+  box.style.background="green";
+}
+
+else if(status=="alert"){
+  box.innerHTML="🔴 INTRUSION DETECTED";
+  box.style.background="red";
+}
+
+else if(status=="reset"){
+  box.innerHTML="🟡 SYSTEM RESETTING";
+  box.style.background="orange";
+
+  // 🔥 AUTO RETURN TO ARMED UI
+  setTimeout(()=>{
+    box.innerHTML="🟢 SYSTEM ARMED";
+    box.style.background="green";
+  },2000);
+}
+
+});
+
+// RESET
+function resetSystem(){
+database.ref("system/status").set("reset");
+}
+
+// DELETE
+function deleteLogs(){
+database.ref("intrusions").remove();
+document.getElementById("logTable").innerHTML="";
+document.getElementById("counter").innerText="0";
+}
+
+// LOGOUT
+function logout(){
+window.location.href="index.html";
+}
+
+// PDF
+function generatePDF(){
+
+const { jsPDF } = window.jspdf;
+const doc = new jsPDF();
+
+doc.text("Laser Security Report",20,20);
+
+let y=30;
+
+document.querySelectorAll("#logTable tr").forEach((row,i)=>{
+doc.text((i+1)+". "+row.innerText,20,y);
+y+=10;
+});
+
+doc.save("report.pdf");
+
+}
+
+</script>
+
+</body>
+</html>
